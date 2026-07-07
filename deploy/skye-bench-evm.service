@@ -1,0 +1,58 @@
+# systemd unit for the EVM benchmark monitoring bot.
+# Install: copy to /etc/systemd/system/skye-bench-evm.service, then:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now skye-bench-evm.service
+# See deploy/README.md for the full server setup (venv, config, sudoers).
+
+[Unit]
+Description=SkyeBench EVM Telegram benchmark monitoring bot
+After=network-online.target systemd-time-wait-sync.service
+Wants=network-online.target systemd-time-wait-sync.service
+
+[Service]
+Type=simple
+User=evm
+Group=evm
+WorkingDirectory=/opt/skye-bench-evm
+# SKYE_* overrides / secrets (e.g. SKYE_TELEGRAM__BOT_TOKEN). Leading '-' = optional.
+EnvironmentFile=-/opt/skye-bench-evm/.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/skye-bench-evm/.venv/bin/skye-bench-evm-bot --config /opt/skye-bench-evm/config.toml
+Restart=on-failure
+RestartSec=5
+# On SIGTERM the bot stops polling and asks an in-flight run to drain, awaiting
+# every VirtualUser's final round trip including the reverse leg. That drain is
+# given a 1900-second application drain window. systemd leaves a further
+# 100-second teardown margin before SIGKILL.
+KillSignal=SIGTERM
+TimeoutStopSec=2000
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectProc=invisible
+ProcSubset=pid
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+LimitCORE=0
+RemoveIPC=true
+ReadOnlyPaths=/opt/skye-bench-evm
+ReadWritePaths=/opt/skye-bench-evm/runtime
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
