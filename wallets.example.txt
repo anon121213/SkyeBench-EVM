@@ -1,0 +1,10 @@
+# wallets.txt — one private key per line (0x-prefixed or bare hex).
+# Blank lines and lines starting with '#' are ignored.
+#
+# SECURITY: use throwaway, TESTNET-ONLY keys funded with valueless test tokens.
+# Never put a key that controls real funds here. Never commit the real file.
+#
+# The two keys below are the well-known, publicly-documented Hardhat/Anvil test
+# accounts — safe to use ONLY against a local node (chain id 31337/1337).
+0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d

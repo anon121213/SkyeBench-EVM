@@ -1,0 +1,14 @@
+# proxies.txt — one egress proxy per line (optional).
+# Purpose: spread the generated RPC load across source IPs so a single client IP
+# does not hit a provider's per-IP rate limit before reaching target throughput.
+# Blank lines and '#' comments are ignored. If this file is absent or empty the
+# tool connects directly.
+#
+# Supported schemes:
+#   http://[user:pass@]host:port
+#   https://[user:pass@]host:port
+#   socks5://[user:pass@]host:port     (requires the optional aiohttp-socks extra)
+#
+# http://127.0.0.1:8888
+# http://user:pass@proxy.internal:3128
+# socks5://127.0.0.1:9050
