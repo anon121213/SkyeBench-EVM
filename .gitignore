@@ -1,0 +1,20 @@
+# Secrets and local runtime files — never commit these.
+wallets.txt
+proxies.txt
+config.toml
+.env
+service_account.json
+*.report.json
+runtime/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/

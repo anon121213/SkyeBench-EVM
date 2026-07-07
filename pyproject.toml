@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools==83.0.0", "wheel==0.47.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skye-bench-evm"
+version = "1.0.0"
+description = "Async load-testing & benchmarking harness for EVM RPC nodes and Uniswap-V2-compatible DEX routers."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Skye" }]
+keywords = ["ethereum", "evm", "benchmark", "load-testing", "web3", "rpc", "uniswap", "defi", "asyncio"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Testing :: Traffic Generation",
+    "Framework :: AsyncIO",
+]
+dependencies = [
+    "web3==7.16.0",
+    # Keep the stable ABI codec line; pip-compile otherwise retained a 6.0 beta.
+    "eth-abi==5.2.0",
+    "eth-account==0.13.7",
+    "aiohttp==3.14.1",
+    "certifi==2026.6.17",
+    "python-dotenv==1.2.2",
+]
+
+[project.optional-dependencies]
+build = ["setuptools==83.0.0", "wheel==0.47.0"]
+socks = ["aiohttp-socks==0.11.0"]
+# Telegram monitoring bot (src/skye_bench_evm/tg_bot.py).
+bot = ["aiogram==3.29.1"]
+# Aggregate-report export to Google Sheets (metrics.SheetsExporter).
+sheets = ["gspread-asyncio==2.0.0", "google-auth==2.55.1"]
+# Everything the on-server monitoring service needs.
+service = [
+    "aiohttp-socks==0.11.0",
+    "aiogram==3.29.1",
+    "gspread-asyncio==2.0.0",
+    "google-auth==2.55.1",
+]
+dev = [
+    "ruff==0.15.20",
+    "mypy==2.1.0",
+    "pip-audit==2.10.1",
+    "coverage==7.15.0",
+]
+
+[project.scripts]
+skye-bench-evm = "skye_bench_evm.__main__:main"
+skye-bench-evm-bot = "skye_bench_evm.tg_bot:run_cli"
+
+[project.urls]
+Homepage = "https://github.com/anon121213/skye-bench-evm"
+Repository = "https://github.com/anon121213/skye-bench-evm"
+Issues = "https://github.com/anon121213/skye-bench-evm/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true

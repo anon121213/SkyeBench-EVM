@@ -1,0 +1,4 @@
+# Reproducible runtime/service environment with exact versions and SHA-256 hashes.
+# Regenerate requirements.lock with pip-compile after intentionally updating
+# dependencies in pyproject.toml.
+-r requirements.lock
