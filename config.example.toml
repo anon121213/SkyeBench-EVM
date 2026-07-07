@@ -1,0 +1,101 @@
+# skye-bench-evm — example configuration (Ethereum Sepolia shown).
+# Copy to config.toml and fill in the addresses for YOUR network + router.
+# Secrets/URLs can also be supplied via environment: SKYE_<SECTION>__<FIELD>
+# e.g. SKYE_NETWORK__RPC_URLS="https://a,https://b"
+
+[network]
+# One or more RPC endpoints; load is spread across them round-robin.
+rpc_urls = [
+    "https://ethereum-sepolia-rpc.publicnode.com",
+    "https://rpc.sepolia.org",
+]
+chain_id = 11155111          # Sepolia. Verified against the live node at startup.
+poa = true                   # Keep true for most L2 / sidechain testnets.
+request_timeout_s = 30.0
+
+[dex]
+# A Uniswap-V2-compatible router deployed on your target network.
+# REPLACE with the router you are testing.
+router_address = "0xYOUR_V2_ROUTER_ADDRESS"
+# Expected result of router.factory(); required to prevent router substitution.
+factory_address = "0xYOUR_V2_FACTORY_ADDRESS"
+# The stablecoin you swap into (path is [wrapped_native, stablecoin]).
+stablecoin_address = "0xYOUR_TEST_STABLECOIN_ADDRESS"
+# Optional: wrapped-native address. If blank it is read from router.WETH().
+# Sepolia WETH is 0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14
+wrapped_native_address = ""
+slippage_bps = 50            # 0.50% max slippage
+deadline_s = 300
+supports_fee_on_transfer = false
+fee_on_transfer_bps = 0       # required and >0 when support is enabled
+
+[load]
+concurrent_users = 10        # capped at wallet count
+reuse_wallets = false         # required: round trips track a per-wallet token balance
+ramp_up_s = 5.0              # stagger user starts to avoid a thundering herd
+duration_s = 120.0          # stop after this many seconds (0 = no time limit)
+# Cap on initiated round trips, i.e. forward swaps (0 = unlimited); either this
+# or duration. Each round trip can add up to three more transactions on-chain
+# (allowance reset, approve, reverse swap).
+max_total_swaps = 100          # required safety cap before disabling dry_run
+max_inflight_per_user = 4   # retained for configuration compatibility
+await_receipts = true       # required for approve + stablecoin->native round trips
+receipt_timeout_s = 120.0
+receipt_poll_latency_s = 2.0 # receipt polling cadence; keep near the block time
+final_recovery_timeout_s = 900.0 # leaves room for an in-flight phase during shutdown
+
+[behavior]
+min_delay_s = 0.5           # think-time band between a user's swaps
+max_delay_s = 3.0
+min_amount_native = 0.0005  # swap value band, in native tokens
+max_amount_native = 0.002
+base_seed = 1337            # per-user seed = base_seed + wallet index (reproducible)
+
+[gas]
+strategy = "eip1559"        # or "legacy"; auto-downgrades if no base fee
+fee_multiplier = 1.25       # headroom so txns don't stall when base fee rises
+min_priority_fee_gwei = 1.5
+refresh_interval_s = 3.0    # cache polled fees this long (0 = poll every tx)
+max_fee_ceiling_gwei = 500.0
+gas_limit = 250000          # fixed limit for a V2 ETH->token swap
+estimate_gas = false
+max_total_fee_native = 0.01    # execution + optional rollup L1 fee, per transaction
+max_run_fee_native = 1.0       # aggregate fee budget for the complete run
+min_native_reserve = 0.001     # never intentionally spend below this native balance
+l1_fee_oracle_address = ""     # OP Stack example: 0x420...000F; empty on Ethereum L1
+
+[files]
+wallets_path = "wallets.txt"
+proxies_path = "proxies.txt"
+abi_path = "abis/uniswap_v2_router.json"
+pending_state_path = "runtime/pending_transactions.sqlite3"
+
+[safety]
+dry_run = true              # explicitly disable only after production review
+
+[logging]
+level = "INFO"
+progress_interval_s = 10.0  # periodic metrics snapshot (0 disables)
+json = false
+
+# ---- optional on-server monitoring service (see README) ---------------------
+
+[telegram]
+# Notification/control bot for triggering time-boxed benchmark runs and reading
+# their aggregate report. Leave disabled for plain CLI use.
+enabled = false
+# Prefer supplying the token via the environment: SKYE_TELEGRAM__BOT_TOKEN=...
+bot_token = ""
+# Numeric Telegram user ids permitted to issue commands (empty = deny everyone).
+admin_ids = []
+default_run_duration_s = 120.0   # /run_benchmark duration when none is given
+max_run_duration_s = 1800.0      # hard ceiling for a single /run_benchmark
+
+[sheets]
+# Append each finished run's AGGREGATE report (throughput, latency percentiles,
+# error taxonomy) as one row, for comparing node/config setups. No per-wallet
+# data is written. Requires the 'sheets' extra.
+enabled = false
+service_account_path = "service_account.json"   # from the project root
+spreadsheet_id = ""                              # the long id from the sheet URL
+worksheet_name = "benchmarks"
